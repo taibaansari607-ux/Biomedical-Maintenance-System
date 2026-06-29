@@ -1,0 +1,130 @@
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+.panel{border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary);}
+.panel-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--color-background-secondary);border-bottom:1px solid var(--color-border-tertiary);}
+.panel-letter{width:22px;height:22px;border-radius:50%;background:var(--color-text-primary);color:var(--color-background-primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;}
+.panel-title{font-size:14px;font-weight:500;color:var(--color-text-primary);}
+.panel-body{padding:14px;}
+</style>
+<h2 class="sr-only">Seven panel pipeline diagram of the biomedical maintenance system: fleet composition, telemetry simulation, risk features, data input, model, training, and classification.</h2>
+<div class="panel-grid">
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">a</span><span class="panel-title">fleet composition</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 240">
+<circle cx="130" cy="90" r="60" fill="none" stroke="#1D9E75" stroke-width="24" stroke-dasharray="125.5 251.3" stroke-dashoffset="0" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#D85A30" stroke-width="24" stroke-dasharray="83.6 293.2" stroke-dashoffset="-125.5" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#BA7517" stroke-width="24" stroke-dasharray="94.2 282.6" stroke-dashoffset="-209.1" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#7F77DD" stroke-width="24" stroke-dasharray="73.1 303.7" stroke-dashoffset="-303.3" transform="rotate(-90 130 90)"/>
+<text class="ts" x="130" y="90" text-anchor="middle" dominant-baseline="central">MAX_LIMIT mix</text>
+<rect x="20" y="166" width="10" height="10" fill="#1D9E75"/><text class="ts" x="36" y="175">XRayMachine · 120h</text>
+<rect x="20" y="184" width="10" height="10" fill="#D85A30"/><text class="ts" x="36" y="193">Defibrillator · 80h</text>
+<rect x="20" y="202" width="10" height="10" fill="#BA7517"/><text class="ts" x="36" y="211">MechanicalVentilator · 90h</text>
+<rect x="20" y="220" width="10" height="10" fill="#7F77DD"/><text class="ts" x="36" y="229">InfusionPump · 70h</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">b</span><span class="panel-title">telemetry simulation</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 170">
+<text class="ts" x="10" y="35">temp</text>
+<polyline points="60,35 107.5,28 155,40 202.5,32 250,38" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="10" y="85">vib</text>
+<polyline points="60,90 107.5,75 155,95 202.5,80 250,72" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="10" y="135">volt</text>
+<polyline points="60,135 107.5,128 155,140 202.5,125 250,132" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="130" y="162" text-anchor="middle">sensor_risk() updates each channel</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">c</span><span class="panel-title">risk features</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 200">
+<text class="ts" x="10" y="27" dominant-baseline="central">temp</text>
+<rect x="80" y="20" width="79" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="165" y="27" dominant-baseline="central">~44</text>
+<text class="ts" x="10" y="59" dominant-baseline="central">vib</text>
+<rect x="80" y="52" width="108" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="194" y="59" dominant-baseline="central">~60</text>
+<text class="ts" x="10" y="91" dominant-baseline="central">volt</text>
+<rect x="80" y="84" width="72" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="158" y="91" dominant-baseline="central">~40</text>
+<text class="ts" x="10" y="123" dominant-baseline="central">wear</text>
+<rect x="80" y="116" width="54" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="140" y="123" dominant-baseline="central">~30</text>
+<text class="ts" x="10" y="155" dominant-baseline="central">pressure*</text>
+<rect x="80" y="148" width="153" height="14" rx="3" fill="#D85A30"/><text class="ts" x="239" y="155" dominant-baseline="central">~85</text>
+<text class="ts" x="80" y="182">* InfusionPump only</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">d</span><span class="panel-title">data input</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 220">
+<rect class="box" x="20" y="10" width="220" height="80" rx="8" stroke-width="0.5"/>
+<text class="th" x="30" y="30">device_status</text>
+<text class="ts" x="30" y="50">device_id, wear, temp,<tspan x="30" dy="16">vibration, voltage, pressure</tspan></text>
+<rect class="box" x="20" y="110" width="220" height="80" rx="8" stroke-width="0.5"/>
+<text class="th" x="30" y="130">telemetry_history</text>
+<text class="ts" x="30" y="150">timestamp, device_id, wear,<tspan x="30" dy="16">temp, vib, volt, press</tspan></text>
+<text class="ts" x="130" y="205" text-anchor="middle">History grows every simulation tick</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">e</span><span class="panel-title">model</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 180">
+<text class="ts" x="10" y="15">value</text>
+<line x1="30" y1="20" x2="30" y2="140" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+<line x1="30" y1="140" x2="240" y2="140" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+<circle cx="40" cy="118" r="3" fill="#1D9E75"/><circle cx="67" cy="108" r="3" fill="#1D9E75"/><circle cx="94" cy="112" r="3" fill="#1D9E75"/><circle cx="121" cy="95" r="3" fill="#1D9E75"/><circle cx="148" cy="90" r="3" fill="#1D9E75"/><circle cx="175" cy="78" r="3" fill="#1D9E75"/><circle cx="202" cy="70" r="3" fill="#1D9E75"/><circle cx="229" cy="55" r="3" fill="#1D9E75"/>
+<line x1="40" y1="115" x2="229" y2="58" stroke="#D85A30" stroke-width="1.5"/>
+<text class="ts" x="135" y="158" text-anchor="middle">reading index</text>
+<text class="ts" x="135" y="172" text-anchor="middle">LinearRegression fit per channel</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">f</span><span class="panel-title">training</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 220">
+<defs><marker id="arrowF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="30" y="20" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="38" text-anchor="middle" dominant-baseline="central">All historical rows</text>
+<line x1="130" y1="56" x2="130" y2="86" class="arr" marker-end="url(#arrowF)"/>
+<rect class="box" x="30" y="86" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="104" text-anchor="middle" dominant-baseline="central">Fit linear regression</text>
+<line x1="130" y1="122" x2="130" y2="152" class="arr" marker-end="url(#arrowF)"/>
+<rect class="box" x="30" y="152" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="170" text-anchor="middle" dominant-baseline="central">Predict next reading</text>
+<text class="ts" x="130" y="200" text-anchor="middle" style="fill:#854F0B">No train/test split used</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">g</span><span class="panel-title">classification</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 160">
+<rect x="20" y="50" width="88" height="24" fill="#639922"/>
+<rect x="108" y="50" width="77" height="24" fill="#EF9F27"/>
+<rect x="185" y="50" width="55" height="24" fill="#E24B4A"/>
+<text class="ts" x="64" y="90" text-anchor="middle" style="fill:#27500A">NORMAL</text>
+<text class="ts" x="146.5" y="90" text-anchor="middle" style="fill:#633806">WARNING</text>
+<text class="ts" x="212.5" y="90" text-anchor="middle" style="fill:#791F1F">CRITICAL</text>
+<text class="ts" x="64" y="104" text-anchor="middle">&lt;40</text>
+<text class="ts" x="146.5" y="104" text-anchor="middle">40&#8211;75</text>
+<text class="ts" x="212.5" y="104" text-anchor="middle">&#8805;75</text>
+<text class="ts" x="130" y="135" text-anchor="middle">Status thresholds from status()</text>
+</svg>
+</div>
+</div>
+
+</div>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biomedical Maintenance System — Architecture Overview</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --bg-secondary:#F1EFE8;
+  --text-primary:#262420;
+  --text-secondary:#5F5E5A;
+  --text-tertiary:#9a988f;
+  --border:#e3e0d6;
+  --border-strong:#c9c6bb;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.page{max-width:1100px;margin:0 auto;padding:48px 32px 70px;}
+.masthead{border-bottom:2px solid var(--text-primary);padding-bottom:18px;margin-bottom:36px;}
+.masthead h1{font-size:25px;font-weight:700;margin:0 0 6px;letter-spacing:-0.01em;}
+.masthead p{font-size:14px;color:var(--text-secondary);margin:0;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);}
+.swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
+section{margin-bottom:44px;}
+.section-label{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.section-num{width:24px;height:24px;border-radius:50%;background:var(--text-primary);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.section-label h2{font-size:16px;font-weight:600;margin:0;}
+.section-label p{font-size:12px;color:var(--text-secondary);margin:2px 0 0;}
+.card{border:1px solid var(--border);border-radius:10px;background:#fff;padding:20px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.panel{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.panel-header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg-secondary);border-bottom:1px solid var(--border);}
+.panel-letter{width:20px;height:20px;border-radius:50%;background:var(--text-primary);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.panel-title{font-size:13px;font-weight:600;}
+.panel-body{padding:12px;}
+.t,.th{font-size:14px;}
+.th{font-weight:600;fill:var(--text-primary);}
+.t{fill:var(--text-primary);}
+.ts{font-size:12px;fill:var(--text-secondary);}
+.box{fill:var(--bg-secondary);stroke:var(--border-strong);}
+.arr{stroke:var(--text-tertiary);stroke-width:1.3;fill:none;}
+.c-gray rect{fill:#F1EFE8;stroke:#5F5E5A;}
+.c-gray text.th{fill:#3a3934;}
+.c-gray text.ts{fill:#5F5E5A;}
+.c-teal rect{fill:#E1F5EE;stroke:#0F6E56;}
+.c-teal text.th{fill:#085041;}
+.c-teal text.ts{fill:#0F6E56;}
+.c-coral rect{fill:#FAECE7;stroke:#993C1D;}
+.c-coral text.th{fill:#712B13;}
+.c-coral text.ts{fill:#993C1D;}
+.c-red rect{fill:#FCEBEB;stroke:#A32D2D;}
+.c-red text.th{fill:#791F1F;}
+.c-red text.ts{fill:#A32D2D;}
+.c-green rect{fill:#EAF3DE;stroke:#3B6D11;}
+.c-green text.th{fill:#27500A;}
+.c-green text.ts{fill:#3B6D11;}
+.c-amber rect{fill:#FAEEDA;stroke:#854F0B;}
+.c-amber text.th{fill:#633806;}
+.c-amber text.ts{fill:#854F0B;}
+.notes{border:1px solid var(--border);border-left:3px solid #854F0B;border-radius:6px;padding:12px 16px;font-size:12.5px;color:var(--text-secondary);background:#FAEEDA22;}
+footer{border-top:1px solid var(--border);padding-top:16px;margin-top:24px;font-size:11px;color:var(--text-tertiary);}
+@media print{
+  body{padding:0;}
+  .page{max-width:none;padding:18px;}
+  section{page-break-inside:avoid;}
+}
+@media (max-width:700px){
+  .two-col{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="masthead">
+<h1>Biomedical Maintenance System — Architecture &amp; Pipeline Overview</h1>
+<p>Class structure, application flow, risk calculation, and end-to-end pipeline for the Streamlit-based predictive maintenance dashboard.</p>
+<div class="legend">
+<span><span class="swatch" style="background:#5F5E5A"></span>neutral / structural</span>
+<span><span class="swatch" style="background:#0F6E56"></span>device / data</span>
+<span><span class="swatch" style="background:#993C1D"></span>computation</span>
+<span><span class="swatch" style="background:#3B6D11"></span>success / valid</span>
+<span><span class="swatch" style="background:#A32D2D"></span>error / critical</span>
+<span><span class="swatch" style="background:#854F0B"></span>warning / flagged gap</span>
+</div>
+</div>
+
+<section>
+<div class="section-label"><span class="section-num">1</span><div><h2>Class hierarchy</h2><p>BiomedicalDevice base class and its four subclasses</p></div></div>
+<div class="card">
+<svg width="100%" viewBox="0 0 680 380">
+<defs><marker id="arrowH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray">
+<rect x="205" y="40" width="270" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="58" text-anchor="middle">BiomedicalDevice</text>
+<text class="ts" x="340" y="76" text-anchor="middle">Shared device behavior</text>
+</g>
+<g class="c-teal">
+<rect x="45" y="170" width="270" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="180" y="188" text-anchor="middle">XRayMachine</text>
+<text class="ts" x="180" y="206" text-anchor="middle">Max wear limit 120 hrs</text>
+</g>
+<g class="c-teal">
+<rect x="345" y="170" width="270" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="480" y="188" text-anchor="middle">Defibrillator</text>
+<text class="ts" x="480" y="206" text-anchor="middle">Max wear limit 80 hrs</text>
+</g>
+<g class="c-teal">
+<rect x="45" y="266" width="270" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="180" y="284" text-anchor="middle">MechanicalVentilator</text>
+<text class="ts" x="180" y="302" text-anchor="middle">Max wear limit 90 hrs</text>
+</g>
+<g class="c-teal">
+<rect x="345" y="266" width="270" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="480" y="284" text-anchor="middle">InfusionPump</text>
+<text class="ts" x="480" y="302" text-anchor="middle">Tracks pressure, max 70 hrs</text>
+</g>
+<line x1="180" y1="170" x2="240" y2="96" class="arr" marker-end="url(#arrowH)"/>
+<line x1="480" y1="170" x2="440" y2="96" class="arr" marker-end="url(#arrowH)"/>
+<path d="M180 266 L180 246 L322 246 L322 96" class="arr" fill="none" marker-end="url(#arrowH)"/>
+<path d="M480 266 L480 246 L338 246 L338 96" class="arr" fill="none" marker-end="url(#arrowH)"/>
+</svg>
+</div>
+</section>
+
+<section>
+<div class="section-label"><span class="section-num">2</span><div><h2>Application flow</h2><p>Login gate, then dashboard actions once authenticated</p></div></div>
+<div class="two-col">
+
+<div class="card">
+<svg width="100%" viewBox="0 0 680 540">
+<defs><marker id="arrowL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="270" y="40" width="140" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="62" text-anchor="middle" dominant-baseline="central">App starts</text></g>
+<line x1="340" y1="84" x2="340" y2="124" class="arr" marker-end="url(#arrowL)"/>
+<g class="c-gray"><rect x="240" y="124" width="200" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="142" text-anchor="middle">Authenticated?</text><text class="ts" x="340" y="160" text-anchor="middle">Check session state</text></g>
+<line x1="340" y1="180" x2="245" y2="240" class="arr" marker-end="url(#arrowL)"/>
+<text class="ts" x="270" y="208" text-anchor="middle">No</text>
+<line x1="340" y1="180" x2="520" y2="240" class="arr" marker-end="url(#arrowL)"/>
+<text class="ts" x="430" y="208" text-anchor="middle">Yes</text>
+<g class="c-gray"><rect x="150" y="240" width="190" height="56" rx="8" stroke-width="0.5"/><text class="th" x="245" y="258" text-anchor="middle">Login form</text><text class="ts" x="245" y="276" text-anchor="middle">Enter user ID and PIN</text></g>
+<g class="c-gray"><rect x="410" y="240" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="520" y="258" text-anchor="middle">Continue to dashboard</text><text class="ts" x="520" y="276" text-anchor="middle">Session already authenticated</text></g>
+<line x1="245" y1="296" x2="340" y2="336" class="arr" marker-end="url(#arrowL)"/>
+<g class="c-gray"><rect x="240" y="336" width="200" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="354" text-anchor="middle">Validate credentials</text><text class="ts" x="340" y="372" text-anchor="middle">Compare to stored login</text></g>
+<line x1="340" y1="392" x2="230" y2="432" class="arr" marker-end="url(#arrowL)"/>
+<line x1="340" y1="392" x2="490" y2="432" class="arr" marker-end="url(#arrowL)"/>
+<g class="c-red"><rect x="120" y="432" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="230" y="450" text-anchor="middle">Invalid credentials</text><text class="ts" x="230" y="468" text-anchor="middle">Show error message</text></g>
+<g class="c-green"><rect x="380" y="432" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="490" y="450" text-anchor="middle">Valid credentials</text><text class="ts" x="490" y="468" text-anchor="middle">Set session, rerun app</text></g>
+<text class="ts" x="230" y="505" text-anchor="middle">↻ returns to login form</text>
+<text class="ts" x="490" y="505" text-anchor="middle">↻ reloads as dashboard</text>
+</svg>
+</div>
+
+<div class="card">
+<svg width="100%" viewBox="0 0 680 330">
+<defs><marker id="arrowD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="210" y="40" width="260" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="58" text-anchor="middle">Dashboard loaded</text><text class="ts" x="340" y="76" text-anchor="middle">Fleet table and device cards</text></g>
+<line x1="340" y1="96" x2="132.5" y2="140" class="arr" marker-end="url(#arrowD)"/>
+<line x1="340" y1="96" x2="337.5" y2="140" class="arr" marker-end="url(#arrowD)"/>
+<line x1="340" y1="96" x2="542.5" y2="140" class="arr" marker-end="url(#arrowD)"/>
+<g class="c-teal"><rect x="40" y="140" width="185" height="44" rx="8" stroke-width="0.5"/><text class="th" x="132.5" y="162" text-anchor="middle" dominant-baseline="central">Simulate telemetry</text></g>
+<g class="c-coral"><rect x="245" y="140" width="185" height="44" rx="8" stroke-width="0.5"/><text class="th" x="337.5" y="162" text-anchor="middle" dominant-baseline="central">Compile PDF</text></g>
+<g class="c-gray"><rect x="450" y="140" width="185" height="44" rx="8" stroke-width="0.5"/><text class="th" x="542.5" y="162" text-anchor="middle" dominant-baseline="central">Secure logout</text></g>
+<line x1="132.5" y1="184" x2="132.5" y2="224" class="arr" marker-end="url(#arrowD)"/>
+<line x1="337.5" y1="184" x2="337.5" y2="224" class="arr" marker-end="url(#arrowD)"/>
+<line x1="542.5" y1="184" x2="542.5" y2="224" class="arr" marker-end="url(#arrowD)"/>
+<g class="c-teal"><rect x="40" y="224" width="185" height="56" rx="8" stroke-width="0.5"/><text class="th" x="132.5" y="242" text-anchor="middle">Telemetry saved</text><text class="ts" x="132.5" y="260" text-anchor="middle">Writes to SQLite, reruns</text></g>
+<g class="c-coral"><rect x="245" y="224" width="185" height="56" rx="8" stroke-width="0.5"/><text class="th" x="337.5" y="242" text-anchor="middle">PDF generated</text><text class="ts" x="337.5" y="260" text-anchor="middle">Saved as PDF file</text></g>
+<g class="c-gray"><rect x="450" y="224" width="185" height="56" rx="8" stroke-width="0.5"/><text class="th" x="542.5" y="242" text-anchor="middle">Session cleared</text><text class="ts" x="542.5" y="260" text-anchor="middle">Logged out, reruns</text></g>
+<text class="ts" x="132.5" y="298" text-anchor="middle">↻ dashboard refreshes</text>
+<text class="ts" x="542.5" y="298" text-anchor="middle">↻ back to login screen</text>
+</svg>
+</div>
+
+</div>
+</section>
+
+<section>
+<div class="section-label"><span class="section-num">3</span><div><h2>Risk calculation pipeline</h2><p>From a sensor reading to the status shown on a device card</p></div></div>
+<div class="card">
+<svg width="100%" viewBox="0 0 680 580">
+<defs><marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="210" y="40" width="260" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="62" text-anchor="middle" dominant-baseline="central">Sensor reading triggered</text></g>
+<line x1="340" y1="84" x2="340" y2="124" class="arr" marker-end="url(#arrowR)"/>
+<g class="c-teal"><rect x="200" y="124" width="280" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="142" text-anchor="middle">Update sensor values</text><text class="ts" x="340" y="160" text-anchor="middle">Wear, temp, vibration, voltage</text></g>
+<line x1="340" y1="180" x2="340" y2="220" class="arr" marker-end="url(#arrowR)"/>
+<g class="c-teal"><rect x="210" y="220" width="260" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="238" text-anchor="middle">Save to SQLite</text><text class="ts" x="340" y="256" text-anchor="middle">Writes status and history tables</text></g>
+<line x1="340" y1="276" x2="230" y2="316" class="arr" marker-end="url(#arrowR)"/>
+<line x1="340" y1="276" x2="500" y2="316" class="arr" marker-end="url(#arrowR)"/>
+<g class="c-coral"><rect x="120" y="316" width="220" height="56" rx="8" stroke-width="0.5"/><text class="th" x="230" y="334" text-anchor="middle">failure_risk()</text><text class="ts" x="230" y="352" text-anchor="middle">Used for status now</text></g>
+<g class="c-coral"><rect x="380" y="316" width="240" height="56" rx="8" stroke-width="0.5"/><text class="th" x="500" y="334" text-anchor="middle">predict_next_risk()</text><text class="ts" x="500" y="352" text-anchor="middle">Computed, never displayed</text></g>
+<line x1="230" y1="372" x2="340" y2="412" class="arr" marker-end="url(#arrowR)"/>
+<line x1="500" y1="372" x2="500" y2="412" class="arr" marker-end="url(#arrowR)"/>
+<g class="c-gray"><rect x="220" y="412" width="240" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="430" text-anchor="middle">status()</text><text class="ts" x="340" y="448" text-anchor="middle">NORMAL, WARNING, or CRITICAL</text></g>
+<g class="c-amber"><rect x="380" y="412" width="240" height="56" rx="8" stroke-width="0.5"/><text class="th" x="500" y="430" text-anchor="middle">Unused result</text><text class="ts" x="500" y="448" text-anchor="middle">Never shown in dashboard</text></g>
+<line x1="340" y1="468" x2="340" y2="508" class="arr" marker-end="url(#arrowR)"/>
+<g class="c-gray"><rect x="220" y="508" width="240" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="530" text-anchor="middle" dominant-baseline="central">Shown on dashboard</text></g>
+</svg>
+</div>
+</section>
+
+<section>
+<div class="section-label"><span class="section-num">4</span><div><h2>Project pipeline overview</h2><p>Fleet composition through classification, a–g</p></div></div>
+<div class="panel-grid">
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">a</span><span class="panel-title">fleet composition</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 240">
+<circle cx="130" cy="90" r="60" fill="none" stroke="#1D9E75" stroke-width="24" stroke-dasharray="125.5 251.3" stroke-dashoffset="0" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#D85A30" stroke-width="24" stroke-dasharray="83.6 293.2" stroke-dashoffset="-125.5" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#BA7517" stroke-width="24" stroke-dasharray="94.2 282.6" stroke-dashoffset="-209.1" transform="rotate(-90 130 90)"/>
+<circle cx="130" cy="90" r="60" fill="none" stroke="#7F77DD" stroke-width="24" stroke-dasharray="73.1 303.7" stroke-dashoffset="-303.3" transform="rotate(-90 130 90)"/>
+<text class="ts" x="130" y="90" text-anchor="middle" dominant-baseline="central">MAX_LIMIT mix</text>
+<rect x="20" y="166" width="10" height="10" fill="#1D9E75"/><text class="ts" x="36" y="175">XRayMachine · 120h</text>
+<rect x="20" y="184" width="10" height="10" fill="#D85A30"/><text class="ts" x="36" y="193">Defibrillator · 80h</text>
+<rect x="20" y="202" width="10" height="10" fill="#BA7517"/><text class="ts" x="36" y="211">MechanicalVentilator · 90h</text>
+<rect x="20" y="220" width="10" height="10" fill="#7F77DD"/><text class="ts" x="36" y="229">InfusionPump · 70h</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">b</span><span class="panel-title">telemetry simulation</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 170">
+<text class="ts" x="10" y="35">temp</text>
+<polyline points="60,35 107.5,28 155,40 202.5,32 250,38" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="10" y="85">vib</text>
+<polyline points="60,90 107.5,75 155,95 202.5,80 250,72" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="10" y="135">volt</text>
+<polyline points="60,135 107.5,128 155,140 202.5,125 250,132" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+<text class="ts" x="130" y="162" text-anchor="middle">sensor_risk() updates each channel</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">c</span><span class="panel-title">risk features</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 200">
+<text class="ts" x="10" y="27" dominant-baseline="central">temp</text>
+<rect x="80" y="20" width="79" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="165" y="27" dominant-baseline="central">~44</text>
+<text class="ts" x="10" y="59" dominant-baseline="central">vib</text>
+<rect x="80" y="52" width="108" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="194" y="59" dominant-baseline="central">~60</text>
+<text class="ts" x="10" y="91" dominant-baseline="central">volt</text>
+<rect x="80" y="84" width="72" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="158" y="91" dominant-baseline="central">~40</text>
+<text class="ts" x="10" y="123" dominant-baseline="central">wear</text>
+<rect x="80" y="116" width="54" height="14" rx="3" fill="#1D9E75"/><text class="ts" x="140" y="123" dominant-baseline="central">~30</text>
+<text class="ts" x="10" y="155" dominant-baseline="central">pressure*</text>
+<rect x="80" y="148" width="153" height="14" rx="3" fill="#D85A30"/><text class="ts" x="239" y="155" dominant-baseline="central">~85</text>
+<text class="ts" x="80" y="182">* InfusionPump only</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">d</span><span class="panel-title">data input</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 220">
+<rect class="box" x="20" y="10" width="220" height="80" rx="8" stroke-width="0.5"/>
+<text class="th" x="30" y="30">device_status</text>
+<text class="ts" x="30" y="50">device_id, wear, temp,<tspan x="30" dy="16">vibration, voltage, pressure</tspan></text>
+<rect class="box" x="20" y="110" width="220" height="80" rx="8" stroke-width="0.5"/>
+<text class="th" x="30" y="130">telemetry_history</text>
+<text class="ts" x="30" y="150">timestamp, device_id, wear,<tspan x="30" dy="16">temp, vib, volt, press</tspan></text>
+<text class="ts" x="130" y="205" text-anchor="middle">History grows every simulation tick</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">e</span><span class="panel-title">model</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 180">
+<text class="ts" x="10" y="15">value</text>
+<line x1="30" y1="20" x2="30" y2="140" stroke="var(--border-strong)" stroke-width="0.5"/>
+<line x1="30" y1="140" x2="240" y2="140" stroke="var(--border-strong)" stroke-width="0.5"/>
+<circle cx="40" cy="118" r="3" fill="#1D9E75"/><circle cx="67" cy="108" r="3" fill="#1D9E75"/><circle cx="94" cy="112" r="3" fill="#1D9E75"/><circle cx="121" cy="95" r="3" fill="#1D9E75"/><circle cx="148" cy="90" r="3" fill="#1D9E75"/><circle cx="175" cy="78" r="3" fill="#1D9E75"/><circle cx="202" cy="70" r="3" fill="#1D9E75"/><circle cx="229" cy="55" r="3" fill="#1D9E75"/>
+<line x1="40" y1="115" x2="229" y2="58" stroke="#D85A30" stroke-width="1.5"/>
+<text class="ts" x="135" y="158" text-anchor="middle">reading index</text>
+<text class="ts" x="135" y="172" text-anchor="middle">LinearRegression fit per channel</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">f</span><span class="panel-title">training</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 220">
+<defs><marker id="arrowF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="30" y="20" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="38" text-anchor="middle" dominant-baseline="central">All historical rows</text>
+<line x1="130" y1="56" x2="130" y2="86" class="arr" marker-end="url(#arrowF)"/>
+<rect class="box" x="30" y="86" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="104" text-anchor="middle" dominant-baseline="central">Fit linear regression</text>
+<line x1="130" y1="122" x2="130" y2="152" class="arr" marker-end="url(#arrowF)"/>
+<rect class="box" x="30" y="152" width="200" height="36" rx="8" stroke-width="0.5"/>
+<text class="th" x="130" y="170" text-anchor="middle" dominant-baseline="central">Predict next reading</text>
+<text class="ts" x="130" y="200" text-anchor="middle" style="fill:#854F0B">No train/test split used</text>
+</svg>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header"><span class="panel-letter">g</span><span class="panel-title">classification</span></div>
+<div class="panel-body">
+<svg width="100%" viewBox="0 0 260 160">
+<rect x="20" y="50" width="88" height="24" fill="#639922"/>
+<rect x="108" y="50" width="77" height="24" fill="#EF9F27"/>
+<rect x="185" y="50" width="55" height="24" fill="#E24B4A"/>
+<text class="ts" x="64" y="90" text-anchor="middle" style="fill:#27500A">NORMAL</text>
+<text class="ts" x="146.5" y="90" text-anchor="middle" style="fill:#633806">WARNING</text>
+<text class="ts" x="212.5" y="90" text-anchor="middle" style="fill:#791F1F">CRITICAL</text>
+<text class="ts" x="64" y="104" text-anchor="middle">&lt;40</text>
+<text class="ts" x="146.5" y="104" text-anchor="middle">40&#8211;75</text>
+<text class="ts" x="212.5" y="104" text-anchor="middle">&#8805;75</text>
+<text class="ts" x="130" y="135" text-anchor="middle">Status thresholds from status()</text>
+</svg>
+</div>
+</div>
+
+</div>
+</section>
+
+<div class="notes">
+<strong>Two things worth noting:</strong> the pressure term in <code>InfusionPump.failure_risk()</code> can contribute more to the score than wear itself (panel c), and <code>predict_next_risk()</code> runs a real linear regression every rerun but its output is never wired into the dashboard or <code>status()</code> (section 3, risk pipeline). Both are easy, high-value fixes.
+</div>
+
+<footer>Reference diagram for the Biomedical Maintenance System project · original, built from the project's source code</footer>
+
+</div>
+</body>
+</html>

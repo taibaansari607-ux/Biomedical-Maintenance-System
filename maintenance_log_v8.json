@@ -1,0 +1,11 @@
+[
+    {
+        "timestamp": "2026-06-29 20:56",
+        "device_id": "SYSTEM",
+        "updated_wear": 0,
+        "technician": "admin",
+        "new_risk": 0.0,
+        "new_status": "EMAIL_SENT",
+        "action_taken": "Alert email sent to taibaansari607@gmail.com"
+    }
+]
